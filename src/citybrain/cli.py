@@ -1,4 +1,4 @@
-"""Command line: `citybrain run | study | export | serve`."""
+"""Command line: `citybrain run | study | placebo | export | serve`."""
 
 from __future__ import annotations
 
@@ -44,6 +44,18 @@ def cmd_study(args) -> None:
         print(f"{case['id']:22}{row}")
 
 
+def cmd_placebo(args) -> None:
+    from .analysis.placebo import run_placebo
+
+    result = run_placebo(args.seeds)
+    Path(args.output).parent.mkdir(parents=True, exist_ok=True)
+    Path(args.output).write_text(json.dumps(result, indent=1) + "\n", "utf-8")
+    for arm in ("placebo", "scenario"):
+        print(arm)
+        for key, v in result[arm].items():
+            print(f"  {key:20}{v['mean']:+9.4f} [{v['low']:+.4f}, {v['high']:+.4f}]")
+
+
 def cmd_export(args) -> None:
     from .analysis.experiments import baseline_run
     from .app.export import city_payload, run_payload, simulate_payload
@@ -75,6 +87,10 @@ def main() -> None:
     p.add_argument("--seeds", type=int, default=5)
     p.add_argument("-o", "--output", default="results/study.json")
     p.set_defaults(func=cmd_study)
+    p = sub.add_parser("placebo", help="compare the city with itself to see how much is noise")
+    p.add_argument("--seeds", type=int, default=5)
+    p.add_argument("-o", "--output", default="results/placebo.json")
+    p.set_defaults(func=cmd_placebo)
     p = sub.add_parser("export", help="precompute the data of the static demo")
     p.add_argument("--study", default="results/study.json")
     p.add_argument("-o", "--output", default="web/public/data")

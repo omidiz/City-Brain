@@ -6,20 +6,17 @@ import numpy as np
 import pytest
 
 from citybrain.analysis.experiments import (
-    ADAPT_DAYS,
-    ADAPT_SHARE,
     baseline_run,
-    converged_baseline,
     interval,
     run_scenario,
 )
-from citybrain.analysis.metrics import change_by_home, compare, measure
+from citybrain.analysis.metrics import change_by_home, compare
+from citybrain.analysis.placebo import readings
 from citybrain.city.network import BRIDGE
 from citybrain.optimize.facility import p_median, visit_minutes
 from citybrain.optimize.headway import allocate, suggest_headways
 from citybrain.scenario import Scenario
 from citybrain.simulation.engine import CAR
-from citybrain.simulation.learning import learn
 
 N = 5000
 
@@ -49,12 +46,12 @@ def test_doing_nothing_changes_nothing(base):
 
 def test_placebo_shows_no_effect(base):
     """Same city, different random draws: whatever is reported here is noise."""
-    model, settled = converged_baseline(0, N)
-    again = learn(base.model, base.model.adapt_plans(settled.plans), ADAPT_DAYS, ADAPT_SHARE,
-                  stream=2)
-    diff = compare(model, base.outcome, measure(base.model, again))
-    assert abs(diff["scalars"]["person_cost"]) < 0.3
-    assert diff["homes_better"] < 0.05 and diff["homes_worse"] < 0.05
+    again = run_scenario(Scenario(), 0, N, stream=2)
+    seen = readings(base, again)
+    assert abs(seen["average_change"]) < 0.3
+    assert seen["areas_better"] < 0.05 and seen["areas_worse"] < 0.05
+    # Counting individuals is exactly the reading that a placebo discredits.
+    assert seen["people_better"] > 0.05 and seen["people_worse"] > 0.05
 
 
 def test_closed_bridge_carries_no_cars_and_hurts(base):

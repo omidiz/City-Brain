@@ -5,7 +5,7 @@ invented, so every number it produces describes the model, not a real place.
 
 ## The city
 
-`network.synthetic_city` builds a 6 × 6 km street grid with a few streets removed, split by a
+`synthetic_city` in `city/network.py` builds a 6 × 6 km street grid with a few streets removed, split by a
 river with three bridges. Jobs concentrate west of the river; roughly half the residents who
 commute from the east have to cross it. There is one metro line and five bus lines.
 
@@ -21,7 +21,7 @@ of tours that start and end at home.
 Children aged 6 to 11 are taken to school by an adult. This is what connects school hours to car
 traffic: a parent who drives to school often drives on to work.
 
-## One day (`engine.py`)
+## One day (`simulation/engine.py`)
 
 - **Cars** follow a spatial queue model. A car spends at least the free-flow time on a street,
   leaves in first-in-first-out order no faster than capacity allows, and can enter the next street
@@ -31,7 +31,7 @@ traffic: a parent who drives to school often drives on to work.
   the street travel times learned so far, so they are slowed by traffic.
 - **Walking** has a fixed speed of 1.25 m/s.
 
-## Learning (`learning.py`)
+## Learning (`simulation/learning.py`)
 
 After each day, travel times (5-minute bins, interpolated) and waiting times (hourly) are blended
 into what people know. A random share of people then switch to their cheapest option: mode, route
@@ -40,7 +40,7 @@ and departure time. The share falls from 50% to 3%.
 Convergence is reported as the relative gap: how much people could still save by switching,
 divided by what they spend now. The baseline settles near 1%; a bridge closure near 2%.
 
-## Preferences (`choice.py`)
+## Preferences (`simulation/choice.py`)
 
 Costs are measured in minutes of in-vehicle time. Walking and waiting count double, each boarding
 adds 4 minutes, and money is converted with an income-dependent value of time. Taste differences
@@ -49,7 +49,7 @@ and the same person can be compared before and after a change.
 
 Drivers choose the *quickest* route; distance costs affect whether they drive, not which way.
 
-## Comparing scenarios (`experiments.py`)
+## Comparing scenarios (`analysis/experiments.py`)
 
 Both arms start from the same settled baseline, adapt for 30 days and face the same random draws.
 An empty scenario therefore gives exactly zero change, which is tested. Reported values average
@@ -58,7 +58,8 @@ intervals. The optimisers' advice is computed on a sixth population that is not 
 evaluation.
 
 Individual days vary a lot. In a placebo run, where nothing changes but the random draws, about 13%
-of people look better off and 13% worse off, while the average moves by less than 0.01 minutes.
+of people look better off and 13% worse off, while the average moves by 0.07 minutes
+(95% interval −0.03 to 0.17; `results/placebo.json`).
 City Brain therefore reports averages by group and by home location, never counts of individual
 winners. A home location counts as changed when its mean is more than 2.5 standard errors from
 zero; in the placebo run about 1% of locations pass.
