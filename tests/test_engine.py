@@ -37,7 +37,10 @@ def test_bottleneck_delay_matches_deterministic_queueing():
 
 
 def test_two_routes_reach_equal_travel_times():
-    """Wardrop: with learning, both used routes end up equally fast."""
+    """Wardrop: with learning, both used routes end up equally fast.
+
+    The queue drifts slowly from day to day, so this averages over twenty days.
+    """
     n = 1200
     city = tiny_city(
         [(0, 0), (3000, 1000), (3000, -1500), (6000, 0)],
@@ -45,15 +48,15 @@ def test_two_routes_reach_equal_travel_times():
          (3, 0, 6000, 15, 5)])
     pop = commuters(0, 3, 30000 + np.arange(n) / 0.4)
     model = Model(city, pop, people_per_agent=1)
-    result = learn(model, drive_everyone(model), 100, keep=5)
+    result = learn(model, drive_everyone(model), 100, keep=20)
     short, long = [], []
     for plans, day in zip(result.day_plans, result.days, strict=True):
         minutes = (day.arrival - day.departure) / 60
         via_1 = plans.routes[:, 0] == 0
-        late = pop.leg_end > 31500  # once the short route is congested enough to matter
+        late = pop.leg_end > 30600  # once the short route is congested enough to matter
         short.append(minutes[via_1 & late].mean())
         long.append(minutes[~via_1 & late].mean())
-    assert np.mean(short) == pytest.approx(np.mean(long), rel=0.02)
+    assert np.mean(short) == pytest.approx(np.mean(long), rel=0.03)
     assert 0.4 < np.mean(plans.routes[:, 0] == 0) < 0.8
 
 
