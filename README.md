@@ -15,7 +15,29 @@ place.
 
 ## What it found
 
-<!-- results -->
+Averages over five simulated populations, with 95% confidence intervals. *Travel burden* is the
+daily cost of travel per person in minutes: time, with walking and waiting counted double, plus
+money converted to time. The baseline is 69 minutes.
+
+| Question | Change | Travel burden, min per person per day | Also |
+|---|---|---|---|
+| New metro station? | Extend the line to Millbrook | −1.1 (−1.2 to −1.1) | Millbrook gains 4.4 min. Lower-income households gain most |
+| Another school start? | 60 min earlier | −1.9 (−2.1 to −1.7) | 1,417 fewer hours lost in queues, out of 4,057 |
+| | 60 min later | −1.5 (−1.7 to −1.4) | 1,005 fewer hours |
+| | 30 min later | −0.5 (−0.6 to −0.5) | Fewer hours in total, but the worst hour gets **worse** |
+| Best service site? | One centre at the eastern metro terminus | −2.7 (−2.9 to −2.6) | A visit takes 7.2 min less |
+| Less waiting, same 32 buses? | Move buses from line 2 to line 4 and others | −0.6 (−0.7 to −0.5) | 0.3 min less waiting per trip, but **more** people left behind by full buses |
+| A bridge closes? | Middle bridge | +3.8 (+3.3 to +4.3) | Eastern districts lose 7 to 9 min, western ones under 1 |
+| | South bridge | +4.8 (+4.4 to +5.2) | Millbrook loses 12.8 min |
+
+Three things stood out:
+
+- **Small school shifts can backfire.** Starting 30 minutes later makes the worst hour worse,
+  probably because the school run then meets the peak of the commute. A full hour avoids that.
+- **Averages hide who pays.** Closing a bridge costs the average person about 4 minutes, but nearly
+  all of it falls on one side of the river.
+- **The optimiser's first choice held up** in the simulation for both the service centre and the
+  buses, although the three bus plans are too close to tell apart.
 
 ## Try it
 

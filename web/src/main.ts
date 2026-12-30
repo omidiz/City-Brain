@@ -97,7 +97,8 @@ class App {
 
   private async choose(next: Case): Promise<void> {
     const request = ++this.request;
-    if (next.question !== this.question || this.run === this.base) {
+    const opened = next.question !== this.question;
+    if (opened || this.run === this.base) {
       this.view = this.playing ? "after" : FIRST_VIEW[next.question];
     }
     this.question = next.question;
@@ -105,6 +106,7 @@ class App {
     this.error = "";
     this.map.tool = null;
     this.draw();
+    if (opened) this.showOpenQuestion();
     try {
       const run = await loadRun(next.id);
       if (request !== this.request) return;
@@ -125,6 +127,13 @@ class App {
     this.run = this.customRun ?? this.base;
     if (!this.customRun) this.view = "before";
     this.draw();
+    this.showOpenQuestion();
+  }
+
+  /** The question above it just collapsed, so the opened one may have moved out of sight. */
+  private showOpenQuestion(): void {
+    const open = this.panel.querySelector<HTMLElement>(".open");
+    if (open) this.panel.scrollTop = open.offsetTop - this.panel.offsetTop;
   }
 
   private edit(field: "closed_roads" | "new_stations" | "service_centers", id: number, max: number): void {
