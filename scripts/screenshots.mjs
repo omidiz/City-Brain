@@ -38,7 +38,7 @@ const setTime = (page, seconds) => page.evaluate((time) => {
 
 /** The same morning before and after the closure, side by side. */
 async function animation() {
-  const count = 60, from = 6.75 * 3600, to = 9.5 * 3600;
+  const count = 60, from = 7.5 * 3600, to = 9.75 * 3600;
   await Promise.all(["before", "after"].map(async (view) => {
     const page = await open(640, 900, 1);
     await page.addStyleTag({ content: ".panel, .maplibregl-ctrl, .ribbon button { display: none !important }" });
