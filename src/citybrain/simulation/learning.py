@@ -12,11 +12,11 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from ..city.network import City, walk_distances
+from ..city.population import ESCORT, HOME, Population
+from ..scenario import Scenario
 from . import choice, engine, routing, transit
 from .engine import CAR, DAY_END, RIDE, TRANSIT, WALK, DayResult
-from .network import City
-from .population import ESCORT, HOME, Population
-from .scenario import Scenario
 
 SAFETY_MARGIN = 60.0  # s people allow on top of the expected travel time
 WAIT_PRIOR = 3.0  # observations the timetable is worth when learning waiting times
@@ -71,7 +71,7 @@ class Model:
         self.free_time = routing.free_flow_times(city)
         self.capacity = city.link_capacity * self.scale
         self.storage = engine.link_storage(city.link_length, city.link_lanes, self.scale)
-        self.walk_between = routing.walk_distances(city) / routing.WALK_SPEED
+        self.walk_between = walk_distances(city) / routing.WALK_SPEED
         self.drive_adj = routing.out_links(city, only_open=True)
         self.walk_adj = routing.out_links(city, only_open=False)
 

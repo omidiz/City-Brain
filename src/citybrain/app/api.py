@@ -13,13 +13,13 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from .experiments import ADAPT_DAYS, baseline_run
+from ..analysis.experiments import ADAPT_DAYS, baseline_run
+from ..city.network import ScenarioError, synthetic_city
+from ..scenario import Scenario
 from .export import city_payload, simulate_payload
-from .network import ScenarioError, synthetic_city
-from .scenario import Scenario
 
 MAX_WAITING, MAX_KEPT = 4, 24
-WEB = Path(os.environ.get("CITYBRAIN_WEB", Path(__file__).parents[2] / "web" / "dist"))
+WEB = Path(os.environ.get("CITYBRAIN_WEB", Path(__file__).parents[3] / "web" / "dist"))
 
 app = FastAPI(title="City Brain")
 app.add_middleware(GZipMiddleware, minimum_size=2000)

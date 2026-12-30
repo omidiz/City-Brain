@@ -2,8 +2,8 @@ import networkx as nx
 import numpy as np
 import pytest
 
-from citybrain.network import BRIDGE, ScenarioError, insert_station, synthetic_city
-from citybrain.population import ESCORT, HOME, SCHOOL, SERVICE, synthesize
+from citybrain.city.network import BRIDGE, ScenarioError, insert_station, synthetic_city
+from citybrain.city.population import ESCORT, HOME, SCHOOL, SERVICE, synthesize
 from citybrain.scenario import Scenario
 
 

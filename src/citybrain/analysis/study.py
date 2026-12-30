@@ -6,11 +6,11 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from ..city.network import BRIDGE, City
+from ..optimize.facility import suggest_centres
+from ..optimize.headway import suggest_headways
+from ..scenario import Scenario
 from .experiments import Run, baseline_run, replicate
-from .network import BRIDGE, City
-from .optimize.facility import suggest_centres
-from .optimize.headway import suggest_headways
-from .scenario import Scenario
 
 QUESTIONS = ("metro", "school", "service", "waiting", "closure")
 PLANNING_SEED = 0  # advice is computed on this population and judged on others

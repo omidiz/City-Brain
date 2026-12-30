@@ -4,12 +4,20 @@ version = "0.1.0"
 description = "Agent-based what-if simulator for urban transport decisions"
 readme = "README.md"
 requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Hossein Omidi" }]
+keywords = ["agent-based modeling", "simulation", "urban mobility", "operations research"]
 dependencies = [
   "numpy>=2.0", "numba>=0.61", "scipy>=1.14", "networkx>=3.3",
   "pydantic>=2.8", "ortools>=9.11", "fastapi>=0.115", "uvicorn>=0.30",
 ]
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-xdist>=3.6", "ruff>=0.6", "httpx>=0.27"]
+figures = ["matplotlib>=3.9"]
+[project.urls]
+Demo = "https://omidiz.github.io/City-Brain/"
+Source = "https://github.com/omidiz/City-Brain"
 [project.scripts]
 citybrain = "citybrain.cli:main"
 [build-system]

@@ -5,10 +5,10 @@ import numpy as np
 import pytest
 from helpers import commuters, tiny_city
 
-from citybrain import routing
-from citybrain.engine import CAR, TRANSIT
-from citybrain.learning import Model, learn
-from citybrain.network import Line, synthetic_city
+from citybrain.city.network import Line, synthetic_city
+from citybrain.simulation import routing
+from citybrain.simulation.engine import CAR, TRANSIT
+from citybrain.simulation.learning import Model, learn
 
 
 def drive_everyone(model):

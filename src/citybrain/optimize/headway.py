@@ -7,9 +7,9 @@ import math
 import numpy as np
 from ortools.sat.python import cp_model
 
-from ..engine import TRANSIT
-from ..experiments import Run
-from ..transit import N_HOURS, ride_times
+from ..analysis.experiments import Run
+from ..simulation.engine import TRANSIT
+from ..simulation.transit import N_HOURS, ride_times
 
 CHOICES_MIN = (3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20)
 LAYOVER = 1.1

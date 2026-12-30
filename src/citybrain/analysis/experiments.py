@@ -17,11 +17,11 @@ from multiprocessing import get_context
 import numpy as np
 from scipy import stats
 
-from .learning import Learned, Model, learn
+from ..city.network import City, synthetic_city
+from ..city.population import Population, synthesize
+from ..scenario import Scenario
+from ..simulation.learning import Learned, Model, learn
 from .metrics import Outcome, compare, measure
-from .network import City, synthetic_city
-from .population import Population, synthesize
-from .scenario import Scenario
 
 N_PERSONS, PEOPLE = 20_000, 100_000
 WARMUP_DAYS, ADAPT_DAYS = 40, 30
@@ -48,11 +48,16 @@ def converged_baseline(seed: int, n_persons: int = N_PERSONS) -> tuple[Model, Le
 
 
 def run_scenario(scenario: Scenario, seed: int = 0, n_persons: int = N_PERSONS,
-                 progress: Callable[[int, float], None] | None = None) -> Run:
+                 progress: Callable[[int, float], None] | None = None, stream: int = 1) -> Run:
+    """Let people adapt from the settled baseline to a scenario.
+
+    `stream` selects the random draws. Comparisons use the same stream on both sides; a placebo
+    differs in nothing else.
+    """
     _, base = converged_baseline(seed, n_persons)
     city, pop = city_and_people(seed, n_persons)
     model = Model(city, pop, scenario, people_per_agent=PEOPLE / n_persons, seed=seed)
-    learned = learn(model, model.adapt_plans(base.plans), ADAPT_DAYS, ADAPT_SHARE, stream=1,
+    learned = learn(model, model.adapt_plans(base.plans), ADAPT_DAYS, ADAPT_SHARE, stream=stream,
                     progress=progress)
     return Run(model, learned, measure(model, learned))
 
@@ -70,6 +75,21 @@ def _one_seed(job: tuple[int, tuple[Scenario, ...], int]) -> tuple[dict, list[di
         run = run_scenario(scenario, seed, n_persons)
         changes.append(compare(run.model, base.outcome, run.outcome))
     return base.outcome.scalars, changes
+
+
+def run_parallel(work: Callable, jobs: list, workers: int | None = None) -> list:
+    """Run jobs in separate processes, one Numba thread each so they do not fight over cores."""
+    workers = min(workers or os.cpu_count() or 1, len(jobs))
+    before = os.environ.get("NUMBA_NUM_THREADS")
+    os.environ["NUMBA_NUM_THREADS"] = "1"
+    try:
+        with ProcessPoolExecutor(workers, mp_context=get_context("spawn")) as pool:
+            return list(pool.map(work, jobs))
+    finally:
+        if before is None:
+            del os.environ["NUMBA_NUM_THREADS"]
+        else:
+            os.environ["NUMBA_NUM_THREADS"] = before
 
 
 def interval(values: list[float]) -> dict[str, float]:
@@ -91,18 +111,7 @@ def replicate(scenarios: list[Scenario], seeds: Iterable[int], n_persons: int = 
     # Two jobs per seed: each repeats the baseline, but the cores stay evenly loaded.
     halves = [tuple(scenarios[0::2]), tuple(scenarios[1::2])]
     jobs = [(seed, half, n_persons) for half in halves if half for seed in seeds]
-    workers = min(workers or os.cpu_count() or 1, len(jobs))
-    # Workers are spawned with one Numba thread each so they do not fight over cores.
-    before = os.environ.get("NUMBA_NUM_THREADS")
-    os.environ["NUMBA_NUM_THREADS"] = "1"
-    try:
-        with ProcessPoolExecutor(workers, mp_context=get_context("spawn")) as pool:
-            results = list(pool.map(_one_seed, jobs))
-    finally:
-        if before is None:
-            del os.environ["NUMBA_NUM_THREADS"]
-        else:
-            os.environ["NUMBA_NUM_THREADS"] = before
+    results = run_parallel(_one_seed, jobs, workers)
     base = {k: interval([r[0][k] for r in results[: len(seeds)]]) for k in results[0][0]}
     out = []
     for i in range(len(scenarios)):

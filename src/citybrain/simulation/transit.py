@@ -11,7 +11,7 @@ from dataclasses import dataclass
 import networkx as nx
 import numpy as np
 
-from .network import BUS_DWELL, BUS_MAX_SPEED, METRO_DWELL, METRO_SPEED, City
+from ..city.network import BUS_DWELL, BUS_MAX_SPEED, METRO_DWELL, METRO_SPEED, City
 from .routing import BIN
 
 SERVICE_START, SERVICE_END = 5 * 3600, 26 * 3600

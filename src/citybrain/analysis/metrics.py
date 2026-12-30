@@ -6,10 +6,10 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from . import choice, routing, transit
-from .engine import CAR, DAY_END, RIDE, TRANSIT, WALK
-from .learning import Learned, Model, Plans
-from .population import SERVICE
+from ..city.population import SERVICE
+from ..simulation import choice, routing, transit
+from ..simulation.engine import CAR, DAY_END, RIDE, TRANSIT, WALK
+from ..simulation.learning import Learned, Model, Plans
 
 LATE = 300.0  # s after the desired arrival before it counts as late
 ACCESS_LIMIT, ACCESS_SOFTNESS = 30.0, 4.0  # minutes

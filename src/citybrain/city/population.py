@@ -12,8 +12,8 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
-from .network import City
-from .scenario import Scenario
+from ..scenario import Scenario
+from .network import City, walk_distances
 
 HOUR = 3600.0
 SCHOOL_START, SCHOOL_END = 8.0 * HOUR, 14.5 * HOUR
@@ -78,8 +78,6 @@ class Population:
 
 def nearest_of(city: City, places: np.ndarray) -> np.ndarray:
     """Nearest place to every node, by street distance."""
-    from .routing import walk_distances
-
     return places[np.argmin(walk_distances(city)[:, places], axis=1)]
 
 

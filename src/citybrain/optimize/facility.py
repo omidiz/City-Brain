@@ -9,10 +9,10 @@ from __future__ import annotations
 import numpy as np
 from ortools.linear_solver import pywraplp
 
-from ..experiments import Run
-from ..metrics import transit_minutes
-from ..population import SERVICE
-from ..routing import BIN, drive_trees
+from ..analysis.experiments import Run
+from ..analysis.metrics import transit_minutes
+from ..city.population import SERVICE
+from ..simulation.routing import BIN, drive_trees
 
 
 def visit_minutes(run: Run, hour: int = 10) -> tuple[np.ndarray, np.ndarray]:
