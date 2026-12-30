@@ -76,9 +76,11 @@ const T = {
   preparing: { en: "Preparing the baseline city, once only", fa: "آماده‌سازی حالت پایه، فقط بار اول" },
   clear: { en: "Clear", fa: "پاک کردن" },
   needServer: {
-    en: "This online demo shows prepared scenarios only. To simulate your own, run City Brain on your computer:",
-    fa: "این نسخه‌ی آنلاین فقط سناریوهای آماده را نشان می‌دهد. برای شبیه‌سازی تغییر دلخواه، City Brain را روی رایانه‌ی خود اجرا کنید:",
+    en: "This online demo shows prepared scenarios only. To simulate your own, run City Brain on your computer. You need Python 3.12 or newer and Node 22:",
+    fa: "این نسخه‌ی آنلاین فقط سناریوهای آماده را نشان می‌دهد. برای شبیه‌سازی تغییر دلخواه، City Brain را روی رایانه‌ی خود اجرا کنید. به Python 3.12 یا بالاتر و Node 22 نیاز دارید:",
   },
+  thenOpen: { en: "Then open {n} in your browser.", fa: "سپس {n} را در مرورگر باز کنید." },
+  fullGuide: { en: "Full guide on GitHub, including Windows", fa: "راهنمای کامل در GitHub، از جمله برای ویندوز" },
   toolRoad: { en: "Close a street", fa: "بستن خیابان" },
   toolStation: { en: "Add a metro station", fa: "افزودن ایستگاه مترو" },
   toolCentre: { en: "Add a service centre", fa: "افزودن مرکز خدماتی" },

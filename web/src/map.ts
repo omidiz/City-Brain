@@ -82,8 +82,8 @@ export class CityMap {
   fit(city: City): void {
     const xs = city.nodes.map((p) => p[0]), ys = city.nodes.map((p) => p[1]);
     this.map.resize();
-    // On wide screens, keep the city clear of the legend, which sits at the start edge.
-    const room = this.map.getContainer().clientWidth > 900 ? 270 : 24;
+    // On wide screens the legend floats at the start edge (see style.css); stay clear of it.
+    const room = matchMedia("(max-width: 1300px)").matches ? 24 : 310;
     const rtl = document.documentElement.dir === "rtl";
     this.map.fitBounds(
       [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]],
