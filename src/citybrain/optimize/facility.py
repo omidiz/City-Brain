@@ -32,12 +32,12 @@ def visit_minutes(run: Run, hour: int = 10) -> tuple[np.ndarray, np.ndarray]:
 
 
 def p_median(weight: np.ndarray, minutes: np.ndarray, existing: np.ndarray, k: int,
-             candidates: np.ndarray, top: int = 3, time_limit_s: float = 20.0) -> list[dict]:
+             candidates: np.ndarray, top: int = 3, time_limit_s: float = 60.0) -> list[dict]:
     """The `top` best sets of `k` new sites, best first.
 
     Only improvements over the existing centres need variables, which keeps the model small.
     """
-    solver = pywraplp.Solver.CreateSolver("SCIP")
+    solver = pywraplp.Solver.CreateSolver("HIGHS")
     solver.SetTimeLimit(int(time_limit_s * 1000))
     current = minutes[:, existing].min(axis=1)
     opened = {int(j): solver.BoolVar(f"open_{j}") for j in candidates}
@@ -59,7 +59,9 @@ def p_median(weight: np.ndarray, minutes: np.ndarray, existing: np.ndarray, k: i
     for _ in range(top):
         status = solver.Solve()
         if status not in (pywraplp.Solver.OPTIMAL, pywraplp.Solver.FEASIBLE):
-            break
+            if status == pywraplp.Solver.INFEASIBLE and found:
+                break  # every combination has been listed
+            raise RuntimeError(f"No sites found for k={k} (solver status {status})")
         sites = tuple(j for j, v in opened.items() if v.solution_value() > 0.5)
         best = np.minimum(current, minutes[:, list(sites)].min(axis=1))
         reached = weight > 0

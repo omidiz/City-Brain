@@ -7,9 +7,10 @@ import pytest
 
 from citybrain.engine import CAR
 from citybrain.experiments import baseline_run, interval, run_scenario
+from citybrain.export import change_by_home
 from citybrain.metrics import compare
 from citybrain.network import BRIDGE
-from citybrain.optimize.facility import p_median
+from citybrain.optimize.facility import p_median, visit_minutes
 from citybrain.optimize.headway import allocate, suggest_headways
 from citybrain.scenario import Scenario
 
@@ -76,6 +77,25 @@ def test_p_median_matches_brute_force():
     assert [f["mean_minutes"] for f in found] == pytest.approx([t[0] for t in truth[:3]])
 
 
+def test_best_single_site_at_full_city_size(base):
+    """Large enough to expose a solver that runs out of time instead of answering."""
+    weight, minutes = visit_minutes(base)
+    existing = base.model.city.service_centers
+    sites = np.setdiff1d(np.arange(base.model.city.n_nodes), existing)
+    now = minutes[:, existing].min(axis=1)
+    truth = min(np.average(np.minimum(now, minutes[:, j]), weights=weight) for j in sites)
+    found = p_median(weight, minutes, existing, 1, sites, top=1)[0]
+    assert found["proven_optimal"] and found["mean_minutes"] == pytest.approx(truth)
+
+
+def test_listing_stops_when_combinations_run_out():
+    minutes = np.array([[0, 5, 9], [5, 0, 5], [9, 5, 0.0]])
+    args = (np.ones(3), minutes, np.array([0]))
+    assert len(p_median(*args, 1, np.array([1, 2]), top=5)) == 2
+    with pytest.raises(RuntimeError):
+        p_median(*args, 3, np.array([1, 2]))
+
+
 def test_fleet_allocation_matches_brute_force():
     rng = np.random.default_rng(6)
     cost = rng.integers(10, 1000, (3, 4)).astype(float)
@@ -96,3 +116,13 @@ def test_interval_covers_and_collapses():
     assert interval([2.0, 2.0, 2.0]) == {"mean": 2.0, "low": 2.0, "high": 2.0}
     r = interval([1.0, 2.0, 3.0])
     assert r["low"] < 0 < 2.0 < r["high"]
+
+
+def test_noise_is_not_mapped_as_change():
+    rng = np.random.default_rng(1)
+    home = np.repeat([0, 1], 80)
+    change = rng.normal(0, 10, 160)
+    change[home == 1] += 8 - change[home == 1].mean()
+    change[home == 0] -= change[home == 0].mean() - 0.5
+    mean, clear = change_by_home(home, change, 3)
+    assert mean == pytest.approx([0.5, 8, 0]) and clear.tolist() == [False, True, False]

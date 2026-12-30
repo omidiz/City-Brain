@@ -8,7 +8,7 @@ how much of a difference is noise.
 from __future__ import annotations
 
 import os
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 from functools import lru_cache
@@ -81,14 +81,17 @@ def interval(values: list[float]) -> dict[str, float]:
     return {"mean": float(x.mean()), "low": float(x.mean() - half), "high": float(x.mean() + half)}
 
 
-def replicate(scenarios: list[Scenario], seeds: int = 5, n_persons: int = N_PERSONS,
+def replicate(scenarios: list[Scenario], seeds: Iterable[int], n_persons: int = N_PERSONS,
               workers: int | None = None) -> tuple[dict, list[dict]]:
     """Compare each scenario with the baseline for several populations.
 
     Returns intervals for the baseline values and, per scenario, for the changes.
     """
-    jobs = [(seed, tuple(scenarios), n_persons) for seed in range(seeds)]
-    workers = min(workers or os.cpu_count() or 1, seeds)
+    seeds = list(seeds)
+    # Two jobs per seed: each repeats the baseline, but the cores stay evenly loaded.
+    halves = [tuple(scenarios[0::2]), tuple(scenarios[1::2])]
+    jobs = [(seed, half, n_persons) for half in halves if half for seed in seeds]
+    workers = min(workers or os.cpu_count() or 1, len(jobs))
     # Workers are spawned with one Numba thread each so they do not fight over cores.
     before = os.environ.get("NUMBA_NUM_THREADS")
     os.environ["NUMBA_NUM_THREADS"] = "1"
@@ -100,10 +103,11 @@ def replicate(scenarios: list[Scenario], seeds: int = 5, n_persons: int = N_PERS
             del os.environ["NUMBA_NUM_THREADS"]
         else:
             os.environ["NUMBA_NUM_THREADS"] = before
-    base = {k: interval([r[0][k] for r in results]) for k in results[0][0]}
+    base = {k: interval([r[0][k] for r in results[: len(seeds)]]) for k in results[0][0]}
     out = []
     for i in range(len(scenarios)):
-        parts = [r[1][i] for r in results]
+        half = results[(i % 2) * len(seeds) :][: len(seeds)]
+        parts = [r[1][i // 2] for r in half]
         out.append({
             "scalars": {k: interval([p["scalars"][k] for p in parts])
                         for k in parts[0]["scalars"]},

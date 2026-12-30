@@ -62,8 +62,11 @@ def allocate(cost: np.ndarray, vehicles: np.ndarray, fleet: int, top: int = 3) -
     solver.parameters.num_workers = 4
     found = []
     for _ in range(top):
-        if solver.solve(model) not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-            break
+        status = solver.solve(model)
+        if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+            if status == cp_model.INFEASIBLE and found:
+                break  # every combination has been listed
+            raise RuntimeError(f"No timetable found ({solver.status_name(status)})")
         pick = tuple(next(j for j in range(n_options) if solver.value(row[j])) for row in x)
         found.append(pick)
         model.add(sum(x[i][j] for i, j in enumerate(pick)) <= n_lines - 1)
