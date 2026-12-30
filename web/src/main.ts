@@ -31,6 +31,14 @@ function h<K extends keyof HTMLElementTagNameMap>(
 const FIRST_VIEW: Record<Question, View> = {
   metro: "people", school: "difference", service: "people", waiting: "people", closure: "difference",
 };
+const REPOSITORY = "https://github.com/omidiz/City-Brain";
+const INSTALL = `git clone ${REPOSITORY}
+cd City-Brain
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -e .
+(cd web && npm ci && npm run build)
+citybrain serve`;
 const DAY_SECONDS_PER_SECOND = 420;
 const exact = (v: number): Interval => ({ mean: v, low: v, high: v });
 const exactly = (c: Change<number>): Change<Interval> => ({
@@ -372,7 +380,9 @@ class App {
   private customPanel(): HTMLElement {
     if (!this.live) {
       return h("div", { class: "answer" }, h("p", {}, t("needServer")),
-        h("pre", { dir: "ltr" }, "pip install -e .\ncitybrain serve"));
+        h("pre", { dir: "ltr", tabindex: "0" }, INSTALL),
+        h("p", { class: "fine" }, t("thenOpen", "\u2066http://127.0.0.1:8000\u2069")),
+        h("p", { class: "fine" }, h("a", { href: `${REPOSITORY}#try-it` }, t("fullGuide"))));
     }
     const d = this.draft, busy = this.progress !== null;
     const tools: [Exclude<Tool, null>, string, number][] = [

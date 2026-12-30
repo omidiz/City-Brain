@@ -3,6 +3,9 @@
 Change one thing in a simulated city, such as a metro station, a school start time or a closed
 bridge, and see who gains and who loses.
 
+**[Open the demo](https://omidiz.github.io/City-Brain/?lang=en)** or
+[نسخه‌ی فارسی](https://omidiz.github.io/City-Brain/?lang=fa)
+
 ![Closing the middle bridge](docs/closure.png)
 
 20,000 simulated people live in an invented city of 100,000. They go to work, take children to
@@ -44,9 +47,24 @@ Three things stood out:
 You need Python 3.12 or newer and Node 22.
 
 ```bash
-python -m venv .venv && . .venv/bin/activate
-pip install -e ".[dev]"
+git clone https://github.com/omidiz/City-Brain
+cd City-Brain
+python3 -m venv .venv
+. .venv/bin/activate
+pip install -e .
 (cd web && npm ci && npm run build)
+citybrain serve
+```
+
+On Windows, use PowerShell:
+
+```powershell
+git clone https://github.com/omidiz/City-Brain
+cd City-Brain
+py -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -e .
+cd web; npm ci; npm run build; cd ..
 citybrain serve
 ```
 
@@ -97,6 +115,7 @@ day plans → choose mode, route, departure → simulate one day
 ## Tests
 
 ```bash
+pip install -e ".[dev]"
 pytest -n 4
 ruff check .
 ```

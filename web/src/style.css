@@ -35,6 +35,7 @@ footer { padding: 1.25rem; }
 .question h2 button { width: 100%; border: 0; background: none; text-align: start; font-weight: inherit; padding: 0.8rem 1.25rem; }
 .question:not(.open) h2 button:hover { background: var(--wash); }
 .question.open h2 button { background: var(--sign); color: #fff; }
+.answer a { color: var(--sign); }
 .answer { padding: 1rem 1.25rem 1.5rem; }
 .cases { display: flex; flex-direction: column; gap: 2px; margin-bottom: 1rem; }
 .cases button { border: 0; background: var(--wash); text-align: start; padding: 0.5rem 0.75rem; border-inline-start: 5px solid transparent; }
@@ -83,7 +84,7 @@ figcaption small { display: block; }
 .actions { display: flex; gap: 1rem; align-items: center; margin: 1.1rem 0; }
 .primary { background: var(--sign); color: #fff; border: 0; border-radius: 4px; padding: 0.6rem 1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .primary:hover:not(:disabled) { background: #0f365d; }
-pre { background: var(--wash); padding: 0.75rem; margin: 0.75rem 0 0; overflow-x: auto; text-align: left; }
+pre { font-size: 0.875rem; background: var(--wash); padding: 0.75rem; margin: 0.75rem 0 0; overflow-x: auto; text-align: left; }
 
 .stage { display: grid; grid-template-rows: 1fr 8.25rem; min-width: 0; min-height: 0; }
 .map { position: relative; overflow: hidden; }
@@ -102,6 +103,7 @@ pre { background: var(--wash); padding: 0.75rem; margin: 0.75rem 0 0; overflow-x
 .keys { display: flex; gap: 0.9rem; margin-top: 0.5rem; }
 .key { display: inline-flex; align-items: center; gap: 0.35rem; }
 .key i { width: 14px; height: 4px; border-radius: 2px; }
+.fine-legend { color: var(--ink-2); margin-top: 0.3rem; }
 .tip { position: absolute; pointer-events: none; background: var(--ink); color: #fff; padding: 0.3rem 0.6rem; border-radius: 3px; font-size: 0.875rem; max-width: 18rem; z-index: 3; }
 .district { font-weight: 700; font-size: 0.9375rem; color: #33434f; pointer-events: none; white-space: nowrap; text-shadow: 0 0 3px #e8ece6, 0 0 3px #e8ece6, 0 0 6px #e8ece6, 0 0 6px #e8ece6; }
 
@@ -135,13 +137,26 @@ dialog h2 { font-size: 1.375rem; margin-bottom: 0.75rem; }
 dialog ul { padding-inline-start: 1.2rem; margin-bottom: 1.25rem; }
 dialog li { margin-bottom: 0.5rem; }
 
+/* Not enough room beside the city: the legend becomes a strip below the map. Its height is
+   fixed so that the map keeps its size when the view, and with it the legend, changes. */
+@media (max-width: 1300px) {
+  .map { display: grid; grid-template-rows: minmax(0, 1fr) 3.75rem; }
+  .map .canvas { position: relative; inset: auto; }
+  .legend { position: static; display: flex; align-items: center; gap: 0.25rem 1.5rem; max-width: none; border-width: 1px 0 0; border-radius: 0; padding: 0.4rem 1.1rem; }
+  .legend .scale { flex: 0 1 15rem; }
+  .legend .swatches { margin-top: 0; }
+  .legend .keys, .legend .fine-legend { margin-top: 0; }
+}
+
 @media (max-width: 860px) {
   #app { grid-template-columns: 1fr; height: auto; }
-  .stage { order: -1; grid-template-rows: 58dvh auto; }
+  .stage { order: -1; grid-template-rows: auto auto; }
+  .map { grid-template-rows: 58dvh 6.25rem; }
   .panel { border: 0; overflow: visible; }
   .ribbon { padding-inline: 0.75rem; gap: 0.75rem; min-height: 7.5rem; }
   .transport { width: 6rem; }
   .views button { padding: 0.45rem 0.6rem; font-size: 0.875rem; }
-  .legend { font-size: 0.8125rem; max-width: 13rem; }
+  .legend { font-size: 0.8125rem; flex-wrap: wrap; align-content: center; padding-inline: 0.75rem; }
+  .legend p:first-child { flex: 1 0 100%; }
+  .legend .scale { flex: 1 1 9rem; }
 }
-.fine-legend { color: var(--ink-2); margin-top: 0.3rem; }
