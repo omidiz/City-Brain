@@ -11,8 +11,10 @@ from dataclasses import dataclass, replace
 
 import networkx as nx
 import numpy as np
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import dijkstra
 
-from .scenario import Scenario
+from ..scenario import Scenario
 
 LOCAL, ARTERIAL, BRIDGE = 0, 1, 2
 #                  km/h, lanes, veh/h/lane
@@ -126,6 +128,13 @@ class City:
                 ),
             )
         return city
+
+
+def walk_distances(city: City) -> np.ndarray:
+    """All-pairs street distance. Closures only affect motor traffic, so they are ignored."""
+    n = city.n_nodes
+    graph = csr_matrix((city.link_length, (city.link_from, city.link_to)), shape=(n, n))
+    return dijkstra(graph)
 
 
 def insert_station(xy: np.ndarray, stops: tuple[int, ...], node: int) -> tuple[int, ...]:

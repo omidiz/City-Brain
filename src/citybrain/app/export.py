@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import numpy as np
 
-from .engine import CAR
-from .experiments import N_PERSONS, PEOPLE, Run, baseline_run, run_scenario
-from .metrics import change_by_home, compare
-from .network import City
-from .routing import BIN
-from .scenario import Scenario
-from .transit import schedule_runs
+from ..analysis.experiments import N_PERSONS, PEOPLE, Run, baseline_run, run_scenario
+from ..analysis.metrics import change_by_home, compare
+from ..city.network import City
+from ..scenario import Scenario
+from ..simulation.engine import CAR
+from ..simulation.routing import BIN
+from ..simulation.transit import schedule_runs
 
 METRES_PER_DEGREE = 111_320.0
 SLOT = 1800  # s

@@ -17,11 +17,11 @@ from multiprocessing import get_context
 import numpy as np
 from scipy import stats
 
-from .learning import Learned, Model, learn
+from ..city.network import City, synthetic_city
+from ..city.population import Population, synthesize
+from ..scenario import Scenario
+from ..simulation.learning import Learned, Model, learn
 from .metrics import Outcome, compare, measure
-from .network import City, synthetic_city
-from .population import Population, synthesize
-from .scenario import Scenario
 
 N_PERSONS, PEOPLE = 20_000, 100_000
 WARMUP_DAYS, ADAPT_DAYS = 40, 30

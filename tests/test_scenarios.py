@@ -5,8 +5,7 @@ from itertools import combinations
 import numpy as np
 import pytest
 
-from citybrain.engine import CAR
-from citybrain.experiments import (
+from citybrain.analysis.experiments import (
     ADAPT_DAYS,
     ADAPT_SHARE,
     baseline_run,
@@ -14,12 +13,13 @@ from citybrain.experiments import (
     interval,
     run_scenario,
 )
-from citybrain.learning import learn
-from citybrain.metrics import change_by_home, compare, measure
-from citybrain.network import BRIDGE
+from citybrain.analysis.metrics import change_by_home, compare, measure
+from citybrain.city.network import BRIDGE
 from citybrain.optimize.facility import p_median, visit_minutes
 from citybrain.optimize.headway import allocate, suggest_headways
 from citybrain.scenario import Scenario
+from citybrain.simulation.engine import CAR
+from citybrain.simulation.learning import learn
 
 N = 5000
 

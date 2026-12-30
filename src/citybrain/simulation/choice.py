@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from .population import Population
+from ..city.population import Population
 
 VALUE_OF_TIME = np.array([0.12, 0.20, 0.34])  # money per minute, by income group
 CAR_COST_PER_KM = 0.20

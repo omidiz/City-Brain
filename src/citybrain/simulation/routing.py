@@ -4,10 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 from numba import njit, prange
-from scipy.sparse import csr_matrix
-from scipy.sparse.csgraph import dijkstra
 
-from .network import ARTERIAL, BRIDGE, City
+from ..city.network import ARTERIAL, BRIDGE, City
 
 WALK_SPEED = 1.25  # m/s along streets
 BIN = 300  # s, resolution of learned link travel times
@@ -22,13 +20,6 @@ def free_flow_times(city: City) -> np.ndarray:
     """Seconds to traverse each link in free flow, including an average junction delay."""
     junction = np.where((city.link_class == ARTERIAL) | (city.link_class == BRIDGE), 10.0, 6.0)
     return np.ceil(city.link_length / city.link_speed + junction)
-
-
-def walk_distances(city: City) -> np.ndarray:
-    """All-pairs street distance. Closures only affect motor traffic, so they are ignored."""
-    n = city.n_nodes
-    graph = csr_matrix((city.link_length, (city.link_from, city.link_to)), shape=(n, n))
-    return dijkstra(graph)
 
 
 def out_links(city: City, only_open: bool) -> tuple[np.ndarray, np.ndarray]:

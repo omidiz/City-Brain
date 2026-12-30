@@ -15,8 +15,8 @@ def _write(path: Path, data: object) -> None:
 
 
 def cmd_run(args) -> None:
-    from .experiments import baseline_run, run_scenario
-    from .metrics import compare
+    from .analysis.experiments import baseline_run, run_scenario
+    from .analysis.metrics import compare
 
     text = Path(args.scenario[1:]).read_text() if args.scenario.startswith("@") else args.scenario
     scenario = Scenario.model_validate_json(text)
@@ -31,7 +31,7 @@ def cmd_run(args) -> None:
 
 
 def cmd_study(args) -> None:
-    from .study import run_study
+    from .analysis.study import run_study
 
     study = run_study(args.seeds)
     Path(args.output).parent.mkdir(parents=True, exist_ok=True)
@@ -45,8 +45,8 @@ def cmd_study(args) -> None:
 
 
 def cmd_export(args) -> None:
-    from .experiments import baseline_run
-    from .export import city_payload, run_payload, simulate_payload
+    from .analysis.experiments import baseline_run
+    from .app.export import city_payload, run_payload, simulate_payload
 
     out, study = Path(args.output), json.loads(Path(args.study).read_text("utf-8"))
     base = baseline_run()
@@ -62,7 +62,7 @@ def cmd_export(args) -> None:
 def cmd_serve(args) -> None:
     import uvicorn
 
-    uvicorn.run("citybrain.api:app", host=args.host, port=args.port)
+    uvicorn.run("citybrain.app.api:app", host=args.host, port=args.port)
 
 
 def main() -> None:

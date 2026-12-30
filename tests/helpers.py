@@ -2,8 +2,8 @@
 
 import numpy as np
 
-from citybrain.network import City, Line
-from citybrain.population import WORK, Population
+from citybrain.city.network import City, Line
+from citybrain.city.population import WORK, Population
 
 
 def tiny_city(xy, roads, lines=()):

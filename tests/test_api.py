@@ -3,7 +3,7 @@ import time
 import pytest
 from fastapi.testclient import TestClient
 
-from citybrain import api
+from citybrain.app import api
 
 
 @pytest.fixture
