@@ -84,7 +84,7 @@ figcaption small { display: block; }
 .actions { display: flex; gap: 1rem; align-items: center; margin: 1.1rem 0; }
 .primary { background: var(--sign); color: #fff; border: 0; border-radius: 4px; padding: 0.6rem 1rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .primary:hover:not(:disabled) { background: #0f365d; }
-pre { font-size: 0.875rem; background: var(--wash); padding: 0.75rem; margin: 0.75rem 0 0; overflow-x: auto; text-align: left; }
+pre { font: 0.8125rem/1.6 ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace; background: var(--wash); padding: 0.75rem; margin: 0.75rem 0 0; overflow-x: auto; text-align: left; }
 
 .stage { display: grid; grid-template-rows: 1fr 8.25rem; min-width: 0; min-height: 0; }
 .map { position: relative; overflow: hidden; }
