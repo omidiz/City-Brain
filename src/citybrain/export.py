@@ -6,7 +6,7 @@ import numpy as np
 
 from .engine import CAR
 from .experiments import N_PERSONS, PEOPLE, Run, baseline_run, run_scenario
-from .metrics import compare
+from .metrics import change_by_home, compare
 from .network import City
 from .routing import BIN
 from .scenario import Scenario
@@ -88,20 +88,6 @@ def run_payload(run: Run, base: Run) -> dict:
         "gap": round(run.learned.gaps[-1], 4),
         "trips": trips_payload(run),
     }
-
-
-def change_by_home(home: np.ndarray, change: np.ndarray, n: int) -> tuple[np.ndarray, np.ndarray]:
-    """Mean change per home node, and whether it stands out from the spread among neighbours.
-
-    A junction has only some eighty simulated residents, so small means are mostly noise. The
-    rule of thumb is two and a half standard errors.
-    """
-    people = np.bincount(home, minlength=n)
-    safe = np.maximum(people, 1)
-    mean = np.bincount(home, change, minlength=n) / safe
-    spread = np.bincount(home, (change - mean[home]) ** 2, minlength=n)
-    variance = spread / np.maximum(people - 1, 1)
-    return mean, np.abs(mean) > 2.5 * np.sqrt(variance / safe)
 
 
 def trips_payload(run: Run) -> dict:

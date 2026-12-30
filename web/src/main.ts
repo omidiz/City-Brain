@@ -35,7 +35,7 @@ const DAY_SECONDS_PER_SECOND = 420;
 const exact = (v: number): Interval => ({ mean: v, low: v, high: v });
 const exactly = (c: Change<number>): Change<Interval> => ({
   scalars: Object.fromEntries(Object.entries(c.scalars).map(([k, v]) => [k, exact(v)])),
-  better_off: exact(c.better_off), worse_off: exact(c.worse_off),
+  homes_better: exact(c.homes_better), homes_worse: exact(c.homes_worse),
   by_income: c.by_income.map(exact), by_district: c.by_district.map(exact),
 });
 
@@ -316,8 +316,8 @@ class App {
         : { en: `The average person's day gets ${amount} minutes harder.`, fa: `روز یک شهروند معمولی ${amount} دقیقه سنگین‌تر می‌شود.` };
     const share = (v: Interval) => num(v.mean * 100);
     const detail = {
-      en: `${clear && !single ? `Range ${range} minutes. ` : ""}${share(change.better_off)}% are better off, ${share(change.worse_off)}% worse off.`,
-      fa: `${clear && !single ? `بازه: ${range} دقیقه. ` : ""}وضع ${share(change.better_off)}٪ بهتر و وضع ${share(change.worse_off)}٪ بدتر می‌شود.`,
+      en: `${clear && !single ? `Range ${range} minutes. ` : ""}Travel gets clearly easier around the homes of ${share(change.homes_better)}% of residents, and harder around ${share(change.homes_worse)}%.`,
+      fa: `${clear && !single ? `بازه: ${range} دقیقه. ` : ""}سفر در اطراف خانه‌ی ${share(change.homes_better)}٪ ساکنان به‌روشنی آسان‌تر و در اطراف خانه‌ی ${share(change.homes_worse)}٪ سخت‌تر می‌شود.`,
     };
     return h("div", { class: "verdict" }, h("p", { class: "headline" }, pick(text)), h("p", {}, pick(detail)));
   }

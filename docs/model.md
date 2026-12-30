@@ -57,6 +57,12 @@ the last three days. The study repeats this for five populations and reports 95%
 intervals. The optimisers' advice is computed on a sixth population that is not part of the
 evaluation.
 
+Individual days vary a lot. In a placebo run, where nothing changes but the random draws, about 13%
+of people look better off and 13% worse off, while the average moves by less than 0.01 minutes.
+City Brain therefore reports averages by group and by home location, never counts of individual
+winners. A home location counts as changed when its mean is more than 2.5 standard errors from
+zero; in the placebo run about 1% of locations pass.
+
 The intervals cover who lives in the city. They do not cover uncertainty in the parameters.
 
 ## Optimisation
@@ -79,6 +85,7 @@ by the simulation.
 | Full trains leave the right number of people behind | `test_full_vehicles_leave_people_behind` |
 | Shortest paths agree with NetworkX | `test_drive_tree_matches_networkx` |
 | Doing nothing changes nothing | `test_doing_nothing_changes_nothing` |
+| A placebo run shows no effect | `test_placebo_shows_no_effect` |
 | A closed street carries no cars | `test_closed_bridge_carries_no_cars_and_hurts` |
 | Optimisers agree with brute force on small cases | `test_p_median_…`, `test_fleet_allocation_…` |
 

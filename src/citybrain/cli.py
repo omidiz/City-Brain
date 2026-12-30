@@ -26,7 +26,8 @@ def cmd_run(args) -> None:
     for key, value in run.outcome.scalars.items():
         before = base.outcome.scalars[key]
         print(f"{key:22}{before:12.3f}{value:12.3f}{change['scalars'][key]:+12.3f}")
-    print(f"better off {change['better_off']:.1%}, worse off {change['worse_off']:.1%}")
+    print(f"residents whose area clearly gains: {change['homes_better']:.1%}, "
+          f"loses: {change['homes_worse']:.1%}")
 
 
 def cmd_study(args) -> None:

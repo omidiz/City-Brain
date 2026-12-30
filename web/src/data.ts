@@ -39,8 +39,8 @@ export interface City {
 
 export interface Change<T> {
   scalars: Record<string, T>;
-  better_off: T;
-  worse_off: T;
+  homes_better: T;
+  homes_worse: T;
   by_income: T[];
   by_district: T[];
 }

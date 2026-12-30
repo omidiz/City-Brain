@@ -140,15 +140,38 @@ def job_access(model: Model, plans: Plans, hour: int = 8) -> np.ndarray:
     return (1.0 / (1.0 + np.exp((minutes - ACCESS_LIMIT) / ACCESS_SOFTNESS))) @ jobs
 
 
+def change_by_home(
+    home: np.ndarray, change: np.ndarray, n: int
+) -> tuple[np.ndarray, np.ndarray]:
+    """Mean change per home node, and whether it stands out from the spread among neighbours.
+
+    A junction has only some eighty simulated residents, so small means are mostly noise. The
+    rule of thumb is two and a half standard errors.
+    """
+    people = np.bincount(home, minlength=n)
+    safe = np.maximum(people, 1)
+    mean = np.bincount(home, change, minlength=n) / safe
+    spread = np.bincount(home, (change - mean[home]) ** 2, minlength=n)
+    variance = spread / np.maximum(people - 1, 1)
+    return mean, np.abs(mean) > 2.5 * np.sqrt(variance / safe)
+
+
 def compare(model: Model, base: Outcome, other: Outcome) -> dict:
-    """Scenario minus baseline, including who gains and who loses."""
+    """Scenario minus baseline, including where people gain or lose.
+
+    Gains and losses are not counted person by person: one individual's day varies so much that
+    about 13% look better off and 13% worse off even when nothing changes.
+    """
     change = other.person_cost - base.person_cost
     pop, city = model.pop, model.city
     district = city.node_district[pop.home]
+    by_home, clear = change_by_home(pop.home, change, city.n_nodes)
+    at_home, clear_at_home = by_home[pop.home], clear[pop.home]
     return {
         "scalars": {k: other.scalars[k] - base.scalars[k] for k in base.scalars},
-        "better_off": float(np.mean(change < -1.0)),
-        "worse_off": float(np.mean(change > 1.0)),
+        # Shares of residents whose surroundings clearly gain or lose.
+        "homes_better": float(np.mean(clear_at_home & (at_home < 0))),
+        "homes_worse": float(np.mean(clear_at_home & (at_home > 0))),
         "by_income": [float(change[pop.income == g].mean()) for g in range(3)],
         "by_district": [
             float(change[district == d].mean()) if (district == d).any() else 0.0

@@ -111,8 +111,8 @@ def replicate(scenarios: list[Scenario], seeds: Iterable[int], n_persons: int = 
         out.append({
             "scalars": {k: interval([p["scalars"][k] for p in parts])
                         for k in parts[0]["scalars"]},
-            "better_off": interval([p["better_off"] for p in parts]),
-            "worse_off": interval([p["worse_off"] for p in parts]),
+            "homes_better": interval([p["homes_better"] for p in parts]),
+            "homes_worse": interval([p["homes_worse"] for p in parts]),
             "by_income": [interval(list(v))
                           for v in zip(*(p["by_income"] for p in parts), strict=True)],
             "by_district": [interval(list(v))

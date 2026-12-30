@@ -7,8 +7,8 @@ bridge, and see who gains and who loses.
 
 20,000 simulated people live in an invented city of 100,000. They go to work, take children to
 school, shop, and choose between walking, driving and transit. When something changes, they adapt
-day by day until things settle. City Brain then compares the city before and after, person by
-person.
+day by day until things settle. City Brain then compares the city before and after, by
+neighbourhood and by income.
 
 **The city is invented.** Results show how this model behaves. They are not predictions for a real
 place.

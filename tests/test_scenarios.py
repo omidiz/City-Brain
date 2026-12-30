@@ -6,9 +6,16 @@ import numpy as np
 import pytest
 
 from citybrain.engine import CAR
-from citybrain.experiments import baseline_run, interval, run_scenario
-from citybrain.export import change_by_home
-from citybrain.metrics import compare
+from citybrain.experiments import (
+    ADAPT_DAYS,
+    ADAPT_SHARE,
+    baseline_run,
+    converged_baseline,
+    interval,
+    run_scenario,
+)
+from citybrain.learning import learn
+from citybrain.metrics import change_by_home, compare, measure
 from citybrain.network import BRIDGE
 from citybrain.optimize.facility import p_median, visit_minutes
 from citybrain.optimize.headway import allocate, suggest_headways
@@ -37,7 +44,17 @@ def test_baseline_settles_and_everybody_gets_home(base):
 def test_doing_nothing_changes_nothing(base):
     _, diff = change(base)
     assert all(v == 0 for v in diff["scalars"].values())
-    assert diff["better_off"] == diff["worse_off"] == 0
+    assert diff["homes_better"] == diff["homes_worse"] == 0
+
+
+def test_placebo_shows_no_effect(base):
+    """Same city, different random draws: whatever is reported here is noise."""
+    model, settled = converged_baseline(0, N)
+    again = learn(base.model, base.model.adapt_plans(settled.plans), ADAPT_DAYS, ADAPT_SHARE,
+                  stream=2)
+    diff = compare(model, base.outcome, measure(base.model, again))
+    assert abs(diff["scalars"]["person_cost"]) < 0.3
+    assert diff["homes_better"] < 0.05 and diff["homes_worse"] < 0.05
 
 
 def test_closed_bridge_carries_no_cars_and_hurts(base):
